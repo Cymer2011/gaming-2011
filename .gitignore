@@ -1,0 +1,26 @@
+# Dependencies and build output
+/node_modules/
+/.next/
+/out/
+/build/
+/.vercel/
+
+# Local environment files (keep only the safe template)
+.env
+.env.*
+!.env.example
+
+# Runtime data and local databases
+/data/*.json
+/data/**/*.json
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# Logs and local editor/OS files
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
