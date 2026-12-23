@@ -150,7 +150,7 @@ export default function GamesPage() {
 
       {selected && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-6" onClick={closeDetail} role="presentation">
-          <section className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#17100a] p-6 shadow-2xl md:p-8" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="concept-title">
+          <section className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#17100a] p-6 shadow-2xl md:p-8" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="concept-title">
             <p className="text-xs uppercase tracking-widest text-[#F29A3F]">{selected.genre}</p>
             <h2 id="concept-title" className="mt-2 text-2xl font-bold">{selected.title}</h2>
             <p className="mt-4 leading-7 text-gray-300">{selected.description}</p>
@@ -169,8 +169,15 @@ export default function GamesPage() {
             <div className="mt-5"><SavedGameButton gameId={selected.id} titleKey={selected.titleKey} /></div>
             <SavedGameNote gameId={selected.id} />
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact" onClick={closeDetail} className="rounded-lg bg-[#DC7000] px-4 py-2 font-medium text-white hover:bg-[#F08016]">{t("catalog.inquire")}</Link>
-              <button onClick={closeDetail} className="rounded-lg border border-white/20 px-4 py-2 text-gray-200 hover:border-[#DC7000]">{t("catalog.close")}</button>
+              <Link href={`/games/${selected.id}`} className="rounded-lg bg-[#DC7000] px-4 py-2 font-medium text-white hover:bg-[#F08016]">
+                {t("games.viewFullPage")}
+              </Link>
+              <Link href="/contact" onClick={closeDetail} className="rounded-lg border border-[#DC7000] px-4 py-2 text-[#F29A3F] transition-colors hover:bg-[#DC7000] hover:text-white">
+                {t("catalog.inquire")}
+              </Link>
+              <button onClick={closeDetail} className="rounded-lg border border-white/20 px-4 py-2 text-gray-200 hover:border-[#DC7000]">
+                {t("catalog.close")}
+              </button>
             </div>
           </section>
         </div>

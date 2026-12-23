@@ -271,11 +271,21 @@ input[type="password"] {
   -webkit-text-fill-color: #000000 !important;
 }
 
-input[type="password"]:-webkit-autofill,
-input[type="password"]:-webkit-autofill:hover,
-input[type="password"]:-webkit-autofill:focus,
-input[type="password"]:-webkit-autofill:active {
+input[type="email"] {
+  color: #000000 !important;
+  caret-color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+input[type="email"]:-webkit-autofill,
+input[type="email"]:-webkit-autofill:hover,
+input[type="email"]:-webkit-autofill:focus,
+input[type="email"]:-webkit-autofill:active {
   -webkit-text-fill-color: #000000 !important;
   caret-color: #000000 !important;
   -webkit-box-shadow: 0 0 0 30px #d9d9d9 inset !important;
+}
+
+input[type="email"]::placeholder {
+  color: #6b7280 !important;
 }

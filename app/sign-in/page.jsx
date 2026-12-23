@@ -78,8 +78,12 @@ export default function SignIn() {
             onChange={handleChange}
             required
             className="w-full rounded-lg bg-gray-100 p-3 outline-none placeholder-gray-500"
+            style={{
+              color: "#000000",
+              caretColor: "#000000",
+              WebkitTextFillColor: "#000000",
+            }}
           />
-          {errors.email && <p role="alert" className="text-sm text-red-400 mt-1">{errors.email}</p>}
         </div>
 
         <div>

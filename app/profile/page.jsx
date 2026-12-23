@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ProfileForm from "./profile-form";
+import UserListsTabs from "@/components/account/UserListsTabs";
 import { getCurrentUser } from "@/lib/session";
 import ScrollReveal from "@/components/ScrollReveal";
 import Translate from "@/components/i18n/Translate";
@@ -12,7 +13,7 @@ export default async function ProfilePage() {
   if (!user) redirect("/login?next=%2Fprofile");
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-88px)] max-w-5xl px-6 py-14 text-white">
+    <main className="mx-auto min-h-[calc(100dvh-88px)] max-w-5xl px-6 py-14 text-white">
       <ScrollReveal className="mb-10 flex flex-wrap items-end justify-between gap-5">
         <div>
           <Translate id="nav.account" as="p" className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#E87D0E]" />
@@ -25,6 +26,9 @@ export default async function ProfilePage() {
       </ScrollReveal>
       <ScrollReveal>
         <ProfileForm user={user} />
+      </ScrollReveal>
+      <ScrollReveal>
+        <UserListsTabs />
       </ScrollReveal>
     </main>
   );

@@ -19,6 +19,7 @@ const Navbar = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const menuRef = useRef(null);
   const [avatarError, setAvatarError] = useState(false);
@@ -81,11 +82,20 @@ const Navbar = () => {
   const avatarLetter = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="sticky top-0 z-50 flex items-center justify-around bg-black/70 px-4 py-4 backdrop-blur">
+    <div className="relative sticky top-0 z-50 flex items-center justify-around bg-black/70 px-4 py-4 backdrop-blur">
       <Link href="/" className="text-3xl font-bold">
         GAMING
       </Link>
-      <nav className="box flex flex-wrap items-center gap-4">
+      <button
+        type="button"
+        className="md:hidden inline-flex items-center justify-center rounded-lg border border-gray-700 bg-black/40 px-3 py-2 text-white hover:bg-black/60 transition-colors"
+        aria-label="Toggle menu"
+        aria-expanded={mobileOpen}
+        onClick={() => setMobileOpen(!mobileOpen)}
+      >
+        <span className="text-lg leading-none">☰</span>
+      </button>
+      <nav className="box hidden md:flex flex-wrap items-center gap-4">
         {publicLinks.map((link) => (
           <Link
             key={link.href}
@@ -149,7 +159,14 @@ const Navbar = () => {
                 >
                   {t("nav.dashboard")}
                 </Link>
-                {user.isAdmin && <Link href="/admin/inquiries" onClick={() => setMenuOpen(false)} role="menuitem" className="block rounded-lg px-3 py-2 text-sm text-[#F29A3F] hover:bg-[#DC7000]/15">{t("nav.admin")}</Link>}
+                {user.isAdmin && (
+                  <>
+                    <Link href="/admin" onClick={() => setMenuOpen(false)} role="menuitem" className="block rounded-lg px-3 py-2 text-sm text-[#F29A3F] hover:bg-[#DC7000]/15">{t("nav.adminPanel")}</Link>
+                    <Link href="/admin/inquiries" onClick={() => setMenuOpen(false)} role="menuitem" className="block rounded-lg px-3 py-2 text-sm text-[#F29A3F] hover:bg-[#DC7000]/15">{t("nav.admin")}</Link>
+                    <Link href="/admin/stats" onClick={() => setMenuOpen(false)} role="menuitem" className="block rounded-lg px-3 py-2 text-sm text-[#F29A3F] hover:bg-[#DC7000]/15">{t("nav.adminStats")}</Link>
+                    <Link href="/admin/reviews" onClick={() => setMenuOpen(false)} role="menuitem" className="block rounded-lg px-3 py-2 text-sm text-[#F29A3F] hover:bg-[#DC7000]/15">{t("nav.adminReviews")}</Link>
+                  </>
+                )}
                 {logoutError && <p role="alert" className="px-3 py-2 text-xs text-red-400">{logoutError}</p>}
                 <button
                   onClick={handleLogout}
@@ -198,6 +215,35 @@ const Navbar = () => {
           ))}
         </select>
       </nav>
+      {mobileOpen && (
+        <div className="md:hidden absolute left-0 right-0 top-full z-50 border-t border-gray-800 bg-[#111111] px-4 py-4 shadow-xl">
+          <nav className="flex flex-col gap-2">
+            {publicLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-lg px-3 py-2 text-white hover:bg-gray-800 transition-colors"
+              >
+                {t(link.label)}
+              </Link>
+            ))}
+            {user ? (
+              <>
+                <Link href="/profile" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-gray-200 hover:bg-gray-800 transition-colors">{t("nav.profile")}</Link>
+                <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-gray-200 hover:bg-gray-800 transition-colors">{t("nav.dashboard")}</Link>
+                <button onClick={handleLogout} className="block w-full text-left rounded-lg px-3 py-2 text-[#DC7000] hover:bg-[#DC7000]/20 transition-colors">{t("nav.logout")}</button>
+              </>
+            ) : (
+              <>
+                <Link href="/sign-in" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-white hover:bg-gray-800 transition-colors">{t("nav.login")}</Link>
+                <Link href="/sign-up" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[#DC7000] hover:bg-[#DC7000]/20 transition-colors">{t("nav.signup")}</Link>
+              </>
+            )}
+            <Link href="/contact" onClick={() => setMobileOpen(false)} className="block rounded-lg bg-[#DC7000] px-3 py-2 text-white text-center transition-colors">{t("nav.contact")}</Link>
+          </nav>
+        </div>
+      )}
     </div>
   );
 };

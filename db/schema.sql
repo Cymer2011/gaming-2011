@@ -55,3 +55,28 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS password_reset_user_idx ON password_reset_tokens (user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  game_slug TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  comment TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, game_slug)
+);
+CREATE INDEX IF NOT EXISTS reviews_game_slug_idx ON reviews (game_slug);
+CREATE INDEX IF NOT EXISTS reviews_user_id_idx ON reviews (user_id);
+
+CREATE TABLE IF NOT EXISTS user_lists (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  game_id TEXT NOT NULL,
+  list_type TEXT NOT NULL CHECK (list_type IN ('played', 'wishlist', 'favorites')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, game_id, list_type)
+);
+CREATE INDEX IF NOT EXISTS user_lists_user_type_idx ON user_lists (user_id, list_type);
+CREATE INDEX IF NOT EXISTS user_lists_game_type_idx ON user_lists (game_id, list_type);

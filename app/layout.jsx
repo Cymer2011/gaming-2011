@@ -6,6 +6,9 @@ import CustomScrollbar from "@/components/CustomScrollbar";
 import SmoothScroll from "@/components/SmoothScroll";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 import { SavedGamesProvider } from "@/components/account/SavedGamesProvider";
+import { ToastProvider } from "@/components/ui/Toast";
+import dynamic from "next/dynamic";
+const SearchModal = dynamic(() => import("@/components/ui/SearchModal"), { ssr: false });
 
 const poppins = Poppins({ subsets: ["latin"], weight: "500" });
 
@@ -20,10 +23,13 @@ export default function RootLayout({ children }) {
       <body id="site-scroll-region" className={poppins.className}>
         <LanguageProvider>
           <SavedGamesProvider>
-            <Navbar />
-            <SmoothScroll />
-            {children}
-            <CustomScrollbar />
+            <ToastProvider>
+              <Navbar />
+              <SmoothScroll />
+              {children}
+              <CustomScrollbar />
+              <SearchModal />
+            </ToastProvider>
           </SavedGamesProvider>
         </LanguageProvider>
       </body>

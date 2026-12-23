@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   const displayName = user.name.trim() || user.email.split("@")[0];
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-88px)] max-w-6xl px-6 py-14 text-white">
+    <main className="mx-auto min-h-[calc(100dvh-88px)] max-w-6xl px-6 py-14 text-white">
       <ScrollReveal as="section" className="relative overflow-hidden rounded-2xl border border-[#DC7000]/30 bg-gradient-to-br from-[#301900] via-[#17100a] to-black p-8 shadow-2xl md:p-12">
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-[#DC7000]/10 blur-3xl" />
         <Translate id="dashboard.kicker" as="p" className="relative mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#F29A3F]" />
