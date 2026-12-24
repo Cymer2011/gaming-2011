@@ -78,6 +78,7 @@ html,
 body {
   background-color: #070300;
   color-scheme: dark;
+  overflow-x: clip;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -234,12 +235,15 @@ height: 0 !important;
 
 .box a.nav-btn::after,
 .account-menu-dropdown a::before,
-.account-menu-dropdown a::after {
+.account-menu-dropdown a::after,
+.games-menu-dropdown a::before,
+.games-menu-dropdown a::after {
   content: none !important;
   display: none !important;
 }
 
-.account-menu-dropdown a {
+.account-menu-dropdown a,
+.games-menu-dropdown a {
   border-bottom: 0;
   text-decoration: none;
 }

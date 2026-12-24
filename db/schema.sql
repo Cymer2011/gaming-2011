@@ -80,3 +80,16 @@ CREATE TABLE IF NOT EXISTS user_lists (
 );
 CREATE INDEX IF NOT EXISTS user_lists_user_type_idx ON user_lists (user_id, list_type);
 CREATE INDEX IF NOT EXISTS user_lists_game_type_idx ON user_lists (game_id, list_type);
+
+CREATE TABLE IF NOT EXISTS game_concepts (
+  id TEXT PRIMARY KEY,
+  title_key TEXT NOT NULL,
+  genre TEXT NOT NULL,
+  platforms TEXT[] NOT NULL DEFAULT '{}',
+  engine TEXT,
+  image TEXT,
+  archived BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS game_concepts_archived_idx ON game_concepts (archived);

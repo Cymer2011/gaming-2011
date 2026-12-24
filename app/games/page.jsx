@@ -77,6 +77,14 @@ export default function GamesPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#F29A3F]">{t("projects.concept")}</p>
         <h1 className="mt-3 text-4xl font-bold">{t("catalog.title")}</h1>
         <p className="mt-4 text-gray-300">{t("catalog.body")}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Link href="/devlogs" className="rounded-full border border-white/15 bg-black/30 px-4 py-1.5 text-xs font-medium text-[#F29A3F] transition-colors hover:border-[#DC7000] hover:bg-[#DC7000]/10">
+            {t("nav.devlogs")} · {t("nav.devlogsDesc")}
+          </Link>
+          <Link href="/tier-lists" className="rounded-full border border-white/15 bg-black/30 px-4 py-1.5 text-xs font-medium text-[#F29A3F] transition-colors hover:border-[#DC7000] hover:bg-[#DC7000]/10">
+            {t("nav.tierLists")} · {t("nav.tierListsDesc")}
+          </Link>
+        </div>
       </header>
 
       <section aria-label={t("catalog.title")} className="mt-10 rounded-xl border border-white/10 bg-black/30 p-4 md:p-5">
@@ -124,7 +132,14 @@ export default function GamesPage() {
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {concepts.map((game, index) => (
             <ScrollReveal key={game.id} delay={index * 60} as="article" className="overflow-hidden rounded-xl border border-white/10 bg-[#120d09]">
-              <Image src={game.image} alt={t(game.title)} width={640} height={420} className="h-52 w-full object-cover" />
+              <Image
+                src={game.image}
+                alt={game.titleKey ? t(game.titleKey) : game.title}
+                width={640}
+                height={420}
+                unoptimized={String(game.image).startsWith("data:")}
+                className="h-52 w-full object-cover"
+              />
               <div className="p-5">
                 <p className="text-xs uppercase tracking-widest text-[#F29A3F]">{game.genre}</p>
                 <span className="mt-2 inline-flex rounded-full border border-[#DC7000]/50 bg-[#DC7000]/10 px-2.5 py-1 text-xs text-[#F4A652]">{game.status}</span>
@@ -138,7 +153,7 @@ export default function GamesPage() {
                   <button onClick={() => setSelectedId(game.id)} className="rounded-lg border border-[#DC7000] px-4 py-2 text-sm text-[#F29A3F] transition-colors hover:bg-[#DC7000] hover:text-white">
                     {t("catalog.details")}
                   </button>
-                  <SavedGameButton gameId={game.id} titleKey={game.titleKey} />
+                  <SavedGameButton gameId={game.id} titleKey={game.titleKey || game.title} />
                 </div>
               </div>
             </ScrollReveal>

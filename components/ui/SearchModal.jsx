@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { GAME_CONCEPTS } from "@/lib/catalog";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export default function SearchModal() {
+  const { t, locale } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -23,12 +25,14 @@ export default function SearchModal() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const filteredGames = query
-    ? GAME_CONCEPTS.filter((g) =>
-        g.title.toLowerCase().includes(query.toLowerCase()) ||
-        g.description.toLowerCase().includes(query.toLowerCase()) ||
-        g.genre.toLowerCase().includes(query.toLowerCase())
-      )
+  const q = query.trim().toLocaleLowerCase(locale);
+  const filteredGames = q
+    ? GAME_CONCEPTS.filter((g) => {
+        const title = t(g.title).toLocaleLowerCase(locale);
+        const description = t(g.description).toLocaleLowerCase(locale);
+        const genre = t(`genre.${g.genre}`).toLocaleLowerCase(locale);
+        return title.includes(q) || description.includes(q) || genre.includes(q) || g.id.includes(q);
+      })
     : GAME_CONCEPTS;
 
   if (!isOpen) return null;
@@ -42,11 +46,11 @@ export default function SearchModal() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search games..."
+            placeholder={t("catalog.search")}
             className="flex-1 bg-transparent text-white outline-none placeholder-gray-500"
             autoFocus
           />
-          <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white">
+          <button onClick={() => setIsOpen(false)} aria-label={t("catalog.close")} className="text-gray-400 hover:text-white">
             <X size={20} />
           </button>
         </div>
@@ -59,13 +63,13 @@ export default function SearchModal() {
                   onClick={() => setIsOpen(false)}
                   className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5 transition-colors"
                 >
-                  <span className="text-sm text-[#F29A3F]">{game.genre}</span>
-                  <span className="text-sm text-gray-200">{game.title}</span>
+                  <span className="text-xs uppercase tracking-wider text-[#F29A3F]">{t(`genre.${game.genre}`)}</span>
+                  <span className="text-sm text-gray-200">{t(game.title)}</span>
                 </Link>
               </li>
             ))
           ) : (
-            <li className="px-3 py-4 text-sm text-gray-400">No results found.</li>
+            <li className="px-3 py-4 text-sm text-gray-400">{t("catalog.empty")}</li>
           )}
         </ul>
       </div>

@@ -108,7 +108,7 @@ const ContactPage = () => {
             maxLength={80}
             aria-invalid={Boolean(errors.name)}
             required
-            className="rounded-lg bg-gray-100 p-3 text-gray-900 outline-none placeholder-gray-500"
+            className="w-full rounded-lg bg-gray-100 p-3 text-gray-900 outline-none placeholder-gray-500"
           />
         </label>
         {errors.name && <p className="text-sm text-red-400">{errors.name}</p>}
@@ -125,7 +125,7 @@ const ContactPage = () => {
             maxLength={254}
             aria-invalid={Boolean(errors.email)}
             required
-            className="rounded-lg bg-gray-100 p-3 text-gray-900 outline-none placeholder-gray-500"
+            className="w-full rounded-lg bg-gray-100 p-3 text-gray-900 outline-none placeholder-gray-500"
           />
         </label>
         {errors.email && <p className="text-sm text-red-400">{errors.email}</p>}
@@ -142,7 +142,7 @@ const ContactPage = () => {
             maxLength={5000}
             aria-invalid={Boolean(errors.message)}
             required
-            className="rounded-lg bg-gray-100 p-3 text-gray-900 outline-none placeholder-gray-500"
+            className="w-full rounded-lg bg-gray-100 p-3 text-gray-900 outline-none placeholder-gray-500"
           />
         </label>
         {errors.message && <p className="text-sm text-red-400">{errors.message}</p>}

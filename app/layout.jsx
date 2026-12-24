@@ -9,6 +9,7 @@ import { SavedGamesProvider } from "@/components/account/SavedGamesProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import dynamic from "next/dynamic";
 const SearchModal = dynamic(() => import("@/components/ui/SearchModal"), { ssr: false });
+const GuideWidget = dynamic(() => import("@/components/ui/GuideWidget"), { ssr: false });
 
 const poppins = Poppins({ subsets: ["latin"], weight: "500" });
 
@@ -27,8 +28,9 @@ export default function RootLayout({ children }) {
               <Navbar />
               <SmoothScroll />
               {children}
-              <CustomScrollbar />
-              <SearchModal />
+               <CustomScrollbar />
+               <SearchModal />
+               <GuideWidget />
             </ToastProvider>
           </SavedGamesProvider>
         </LanguageProvider>

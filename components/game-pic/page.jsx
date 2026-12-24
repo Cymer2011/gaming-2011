@@ -23,10 +23,10 @@ const GameImg = () => {
         <h2 style={styles.heading}>{t("projects.title")}</h2>
            <p>{t("projects.body")}</p>
         </div>
-        <div style={{display:'flex',flexWrap:'wrap',gap:'0.5vw',marginTop:'10vh',marginBottom:'5vw'}}>
+        <div className="mt-12 mb-10 flex flex-wrap justify-center gap-3">
            {projectImages.map((image, index) => (
-             <ScrollReveal key={image.src} delay={index * 80} className="flex">
-               <Image src={image.src} width={image.width} height={image.height} alt={t("projects.concept")} />
+             <ScrollReveal key={image.src} delay={index * 80} className="flex max-w-full">
+               <Image src={image.src} width={image.width} height={image.height} alt={t("projects.concept")} className="h-auto max-w-full rounded-lg" />
              </ScrollReveal>
            ))}
         </div>

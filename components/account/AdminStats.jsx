@@ -33,19 +33,19 @@ export default function AdminStats() {
   return (
     <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <article className="rounded-xl border border-white/10 bg-black/40 p-6">
-        <p className="text-sm text-gray-400">Total Users</p>
+        <p className="text-sm text-gray-400">{t("admin.stats.totalUsers")}</p>
         <p className="mt-3 text-3xl font-bold text-[#F29A3F]">{stats?.totalUsers ?? "—"}</p>
       </article>
       <article className="rounded-xl border border-white/10 bg-black/40 p-6">
-        <p className="text-sm text-gray-400">Saved Games</p>
+        <p className="text-sm text-gray-400">{t("admin.stats.savedGames")}</p>
         <p className="mt-3 text-3xl font-bold text-[#F29A3F]">{stats?.savedGamesCount ?? "—"}</p>
       </article>
       <article className="rounded-xl border border-white/10 bg-black/40 p-6">
-        <p className="text-sm text-gray-400">Total Reviews</p>
+        <p className="text-sm text-gray-400">{t("admin.stats.totalReviews")}</p>
         <p className="mt-3 text-3xl font-bold text-[#F29A3F]">{stats?.totalReviews ?? "—"}</p>
       </article>
       <article className="rounded-xl border border-white/10 bg-black/40 p-6">
-        <p className="text-sm text-gray-400">Total Inquiries</p>
+        <p className="text-sm text-gray-400">{t("admin.stats.totalInquiries")}</p>
         <p className="mt-3 text-3xl font-bold text-[#F29A3F]">{stats?.totalInquiries ?? "—"}</p>
       </article>
     </div>

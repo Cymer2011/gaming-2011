@@ -64,7 +64,7 @@ export default function UserListsTabs() {
   return (
     <div className="mt-10">
       <h2 className="text-2xl font-bold mb-4">{t("lists.title")}</h2>
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {LIST_TYPES.map((type) => (
           <button
             key={type}
@@ -92,8 +92,8 @@ export default function UserListsTabs() {
             return (
               <li key={item.id} className="rounded-xl border border-white/10 bg-black/40 p-4">
                 <Link href={`/games/${game.id}`} className="block">
-                  <p className="font-medium text-gray-100 hover:text-[#F29A3F]">{game.title}</p>
-                  <p className="mt-1 text-xs text-gray-500">{game.genre}</p>
+                  <p className="font-medium text-gray-100 hover:text-[#F29A3F]">{t(game.title)}</p>
+                  <p className="mt-1 text-xs text-gray-500">{t(`genre.${game.genre}`)}</p>
                 </Link>
                 <button
                   onClick={() => handleRemove(game.id, activeTab)}
@@ -108,8 +108,8 @@ export default function UserListsTabs() {
       )}
 
       <div className="mt-6">
-        <label className="text-sm text-gray-300">
-          {t("lists.addGame")}
+        <label className="flex flex-wrap items-center gap-2 text-sm text-gray-300">
+          <span>{t("lists.addGame")}</span>
           <select
             onChange={(e) => {
               if (e.target.value) {
@@ -117,11 +117,11 @@ export default function UserListsTabs() {
                 e.target.value = "";
               }
             }}
-            className="ml-2 rounded-lg border border-white/15 bg-[#111] px-3 py-2 text-white"
+            className="rounded-lg border border-white/15 bg-[#111] px-3 py-2 text-white"
           >
             <option value="">{t("lists.selectGame")}</option>
             {GAME_CONCEPTS.map((game) => (
-              <option key={game.id} value={game.id}>{game.title}</option>
+              <option key={game.id} value={game.id}>{t(game.title)}</option>
             ))}
           </select>
         </label>
