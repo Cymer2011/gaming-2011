@@ -78,20 +78,20 @@ html,
 body {
   background-color: #070300;
   color-scheme: dark;
-  overflow-x: clip;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-y: scroll;
+  overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 html.smooth-wheel-active {
@@ -123,57 +123,6 @@ html.smooth-wheel-active {
   }
 }
 
-.custom-scrollbar {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  bottom: 16px;
-  z-index: 2147483647;
-  width: 10px;
-  background: transparent;
-  border: 0;
-  pointer-events: none;
-}
-
-.custom-scrollbar__thumb {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: block;
-  width: 10px;
-  min-height: 48px;
-  border: 0;
-  border-radius: 9999px;
-  background: rgba(250, 144, 33, 0.85);
-  opacity: 0.9;
-  pointer-events: auto;
-  touch-action: none;
-  cursor: grab;
-  transition: background-color 160ms ease, opacity 160ms ease;
-  will-change: transform, height;
-}
-
-.custom-scrollbar__thumb:hover,
-.custom-scrollbar__thumb:focus-visible,
-.custom-scrollbar__thumb.is-dragging {
-  background: #fa9021;
-  opacity: 1;
-}
-
-.custom-scrollbar__thumb.is-dragging {
-  cursor: grabbing;
-  transition: none;
-}
-
-.custom-scrollbar__thumb:focus-visible {
-  outline: 2px solid rgba(250, 144, 33, 0.4);
-  outline-offset: 2px;
-}
-
-.custom-scrollbar__thumb[hidden] {
-  display: none !important;
-}
-
 .scroll-reveal {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
@@ -188,10 +137,6 @@ html.smooth-wheel-active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .custom-scrollbar__thumb {
-    transition: none;
-  }
-
   .scroll-reveal,
   .scroll-reveal.is-visible {
     opacity: 1 !important;

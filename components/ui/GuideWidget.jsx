@@ -4,10 +4,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { detectGuideLanguage, guideNetworkError } from "@/lib/guide-language";
 
-const STORAGE_KEY = "guide-widget-pos";
-const STORAGE_VERSION = 2;
-const DRAG_THRESHOLD_PX = 6;
 const BUTTON_WIDTH = 52;
 const BUTTON_HEIGHT = 52;
 const SAFE_PAD = 16;
@@ -36,10 +34,6 @@ function playGuideChime() {
       osc.stop(now + i * 0.09 + 0.18);
     });
   } catch {}
-}
-
-function isValidFinitePos(val) {
-  return Boolean(val) && Number.isFinite(val.x) && Number.isFinite(val.y);
 }
 
 async function readJsonResponse(response) {
@@ -87,7 +81,6 @@ export default function GuideWidget() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [pos, setPos] = useState({ x: null, y: null });
   const toastTimer = useRef(null);
   const [pageContext, setPageContext] = useState({
     pathname: sanitizeActivityPathname(pathname || ""),
@@ -102,7 +95,6 @@ export default function GuideWidget() {
   const [analysisSuggestions, setAnalysisSuggestions] = useState([]);
   const [toast, setToast] = useState(null);
   const [viewport, setViewport] = useState({ w: 1280, h: 800 });
-  const [guideStatus, setGuideStatus] = useState({ checked: false, configured: true, envVar: "GEMINI_API_KEY" });
   const messagesContainerRef = useRef(null);
   const analysisTimerRef = useRef(null);
   const analysisRequestRef = useRef(null);
@@ -113,13 +105,12 @@ export default function GuideWidget() {
   const autoScrollPausedRef = useRef(false);
   const lastMessagesScrollTopRef = useRef(0);
   const touchStartYRef = useRef(null);
-  const launcherRowRef = useRef(null);
   const launcherButtonRef = useRef(null);
-  const elementSizeRef = useRef({ width: BUTTON_WIDTH, height: BUTTON_HEIGHT });
   const openRef = useRef(open);
   const mutedRef = useRef(muted);
   openRef.current = open;
   mutedRef.current = muted;
+
   const collectSnapshot = useCallback(() => {
     try {
       const headings = Array.from(document.querySelectorAll("h1, h2, h3"));
@@ -158,22 +149,18 @@ export default function GuideWidget() {
   const scrollMessagesToBottom = useCallback(() => {
     const container = messagesContainerRef.current;
     if (!container || autoScrollPausedRef.current) return;
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         const current = messagesContainerRef.current;
         if (!current || autoScrollPausedRef.current) return;
-        current.scrollTo({
-          top: current.scrollHeight,
-          behavior: reducedMotion ? "auto" : "smooth",
-        });
+        current.scrollTo({ top: current.scrollHeight, behavior: "auto" });
       });
     });
   }, []);
 
   useEffect(() => {
     scrollMessagesToBottom();
-  }, [messages, loading, scrollMessagesToBottom]);
+  }, [open, messages, loading, analysisSuggestions, scrollMessagesToBottom]);
 
   useEffect(() => {
     try { setMuted(localStorage.getItem("guide-muted") === "1"); } catch {}
@@ -348,147 +335,16 @@ export default function GuideWidget() {
     };
   }, [pathname, locale, pageContext, viewportSnapshot]);
 
-  const dragging = useRef(false);
-  const moved = useRef(false);
-  const suppressNextClick = useRef(false);
-  const pointerStart = useRef({ x: 0, y: 0 });
-  const elementStart = useRef({ x: 0, y: 0 });
-
-  const clampPosition = useCallback((x, y, vw = window.innerWidth, vh = window.innerHeight, width = BUTTON_WIDTH, height = BUTTON_HEIGHT) => {
-    const maxX = Math.max(SAFE_PAD, vw - width - SAFE_PAD);
-    const maxY = Math.max(SAFE_PAD, vh - height - SAFE_PAD);
-    return {
-      x: Math.round(Math.max(SAFE_PAD, Math.min(maxX, x))),
-      y: Math.round(Math.max(SAFE_PAD, Math.min(maxY, y))),
-    };
-  }, []);
-
   useEffect(() => {
     const syncViewport = () => {
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     };
     syncViewport();
-
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const maxValidX = vw - BUTTON_WIDTH - SAFE_PAD;
-        const maxValidY = vh - BUTTON_HEIGHT - SAFE_PAD;
-        const isOutOfBounds =
-          !isValidFinitePos(saved) ||
-          saved.v !== STORAGE_VERSION ||
-          saved.x < SAFE_PAD ||
-          saved.y < SAFE_PAD ||
-          saved.x > maxValidX ||
-          saved.y > maxValidY;
-
-        if (isOutOfBounds) {
-          window.localStorage.removeItem(STORAGE_KEY);
-          setPos({ x: null, y: null });
-        } else {
-          setPos(clampPosition(saved.x, saved.y, vw, vh));
-        }
-      }
-    } catch {
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch {}
-    }
-
-    const handleResize = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      setViewport({ w: vw, h: vh });
-      setPos((prev) => (prev.x === null
-        ? prev
-        : clampPosition(prev.x, prev.y, vw, vh, elementSizeRef.current.width, elementSizeRef.current.height)));
-    };
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => window.removeEventListener("resize", handleResize);
-  }, [clampPosition]);
-
-  useEffect(() => {
-    if (!open || guideStatus.checked) return;
-    fetch("/api/guide", { cache: "no-store" })
-      .then((res) => (res.ok ? readJsonResponse(res) : null))
-      .then((data) => {
-        if (data && typeof data.configured === "boolean") {
-          setGuideStatus({
-            checked: true,
-            configured: data.configured,
-            envVar: data.envVar || "GEMINI_API_KEY",
-          });
-        }
-      })
-      .catch(() => {});
-  }, [open, guideStatus.checked]);
-
-  const onPointerDown = (e) => {
-    if (e.button !== 0) return;
-    const rect = launcherRowRef.current?.getBoundingClientRect() || e.currentTarget.getBoundingClientRect();
-    dragging.current = true;
-    moved.current = false;
-    suppressNextClick.current = false;
-    pointerStart.current = { x: e.clientX, y: e.clientY };
-    elementStart.current = { x: rect.left, y: rect.top };
-    elementSizeRef.current = { width: rect.width, height: rect.height };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const onPointerMove = (e) => {
-    if (!dragging.current) return;
-    const dx = e.clientX - pointerStart.current.x;
-    const dy = e.clientY - pointerStart.current.y;
-    if (!moved.current && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
-    moved.current = true;
-    setPos(clampPosition(
-      elementStart.current.x + dx,
-      elementStart.current.y + dy,
-      window.innerWidth,
-      window.innerHeight,
-      elementSizeRef.current.width,
-      elementSizeRef.current.height
-    ));
-  };
-
-  const onPointerEnd = (e) => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    if (moved.current) {
-      suppressNextClick.current = true;
-      setPos((current) => {
-        const clamped = current.x === null ? current : clampPosition(
-          current.x,
-          current.y,
-          window.innerWidth,
-          window.innerHeight,
-          elementSizeRef.current.width,
-          elementSizeRef.current.height
-        );
-        if (clamped.x !== null) {
-          try {
-            window.localStorage.setItem(
-              STORAGE_KEY,
-              JSON.stringify({ ...clamped, v: STORAGE_VERSION })
-            );
-          } catch {}
-        }
-        return clamped;
-      });
-    }
-  };
+    window.addEventListener("resize", syncViewport, { passive: true });
+    return () => window.removeEventListener("resize", syncViewport);
+  }, []);
 
   const onButtonClick = () => {
-    if (suppressNextClick.current) {
-      suppressNextClick.current = false;
-      return;
-    }
     setOpen((prev) => !prev);
   };
 
@@ -507,32 +363,11 @@ export default function GuideWidget() {
     setOpen(true);
   };
 
-  const launcherAtDefaultPosition = pos?.x == null || pos?.y == null;
-  const launcherRowStyle = {
-    position: "fixed",
-    right: launcherAtDefaultPosition ? "1.5rem" : "auto",
-    bottom: launcherAtDefaultPosition ? "max(1.5rem, env(safe-area-inset-bottom))" : "auto",
-    left: launcherAtDefaultPosition ? undefined : `${pos.x}px`,
-    top: launcherAtDefaultPosition ? undefined : `${pos.y}px`,
-    zIndex: 2147483640,
-    isolation: "isolate",
-    display: "flex",
-    alignItems: "flex-end",
-    gap: "0.625rem",
-    flexDirection: "row",
-  };
-
-  const resetPosition = () => {
-    setPos({ x: null, y: null });
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {}
-  };
-
   const send = async (presetText) => {
     if (loading) return;
     const msg = (typeof presetText === "string" ? presetText : input).trim();
     if (!msg) return;
+    const messageLanguage = detectGuideLanguage(msg, locale);
 
     if (typeof presetText !== "string") setInput("");
 
@@ -552,31 +387,23 @@ export default function GuideWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: msg,
-          locale,
+          locale: messageLanguage,
           pageContext,
           viewportSnapshot,
           history: historySnapshot,
         }),
       });
       const data = await readJsonResponse(res) || {};
-      const replyText = [data.reply, data.answer, data.error]
+      const replyText = [data.reply, data.answer]
         .find((value) => typeof value === "string" && value.trim())
-        || `${t("guide.networkError")} (HTTP ${res.status})`;
+        || `${guideNetworkError(messageLanguage)} (HTTP ${res.status})`;
       const recs = Array.isArray(data.recommendations) ? data.recommendations.slice(0, 3) : [];
       if (Array.isArray(data.suggestions)) {
         setAnalysisSuggestions(data.suggestions.filter((item) => typeof item === "string" && item.trim()).slice(0, 3));
       }
-      const isUnconfigured = data.configured === false;
       const errorStatus = !res.ok ? res.status : null;
 
-      if (isUnconfigured) {
-        setGuideStatus({
-          checked: true,
-          configured: false,
-          envVar: data.envVar || "GEMINI_API_KEY",
-        });
-      }
-
+      autoScrollPausedRef.current = false;
       setMessages((prev) => [
         ...prev,
         {
@@ -584,21 +411,20 @@ export default function GuideWidget() {
           role: "assistant",
           text: replyText,
           recs,
-          unconfigured: isUnconfigured,
           errorStatus,
           reason: typeof data.reason === "string" ? data.reason : "",
-          envVar: data.envVar || "GEMINI_API_KEY",
         },
       ]);
-    } catch (err) {
+    } catch {
+      autoScrollPausedRef.current = false;
       setMessages((prev) => [
         ...prev,
         {
           id: `e-${Date.now()}`,
           role: "assistant",
-          text: t("guide.networkError"),
+          text: guideNetworkError(messageLanguage),
           errorStatus: 0,
-          reason: err?.message || "Network request failed",
+          reason: "",
           recs: [],
         },
       ]);
@@ -608,14 +434,14 @@ export default function GuideWidget() {
   };
 
   const computeDrawerStyle = () => {
-    const vw = Math.max(320, viewport.w);
-    const vh = Math.max(360, viewport.h);
+    const vw = Math.max(SAFE_PAD * 2 + 1, viewport.w);
+    const vh = Math.max(1, viewport.h);
     const drawerW = Math.min(368, vw - SAFE_PAD * 2);
     const maxCapH = Math.min(520, Math.floor(vh * 0.8) - SAFE_PAD);
 
     const buttonRect = launcherButtonRef.current?.getBoundingClientRect();
-    const btnX = buttonRect?.left ?? (pos.x !== null ? pos.x : vw - 24 - BUTTON_WIDTH);
-    const btnY = buttonRect?.top ?? (pos.y !== null ? pos.y : vh - 24 - BUTTON_HEIGHT);
+    const btnX = buttonRect?.left ?? (vw - 24 - BUTTON_WIDTH);
+    const btnY = buttonRect?.top ?? (vh - 24 - BUTTON_HEIGHT);
 
     const left = Math.round(
       Math.max(SAFE_PAD, Math.min(vw - drawerW - SAFE_PAD, btnX + BUTTON_WIDTH - drawerW))
@@ -657,15 +483,14 @@ export default function GuideWidget() {
 
   return (
     <>
-      <div ref={launcherRowRef} style={launcherRowStyle}>
+      <div className="fixed right-6 bottom-6 z-40" style={{ pointerEvents: "none", overflowAnchor: "none" }}>
         {toast && !open && (
           <div
             role="group"
             aria-label="Guide message"
             onClick={openProactiveMessage}
-            className="flex items-center gap-2 text-sm"
+            className="absolute bottom-0 right-full mr-3 flex w-max min-w-[220px] max-w-[min(320px,calc(100vw_-_6.25rem))] items-center gap-2 whitespace-normal break-words leading-snug text-sm sm:max-w-[min(360px,calc(100vw_-_6.25rem))]"
             style={{
-              maxWidth: "min(20rem, calc(100vw - 5.5rem))",
               padding: "0.5rem 0.625rem",
               background: "#18181b",
               border: "1px solid rgba(255,255,255,0.14)",
@@ -673,11 +498,13 @@ export default function GuideWidget() {
               boxShadow: "0 8px 24px rgba(0,0,0,0.38)",
               color: "#e5e7eb",
               backdropFilter: "none",
+              pointerEvents: "auto",
+              overflowAnchor: "none",
             }}
           >
             <button
               type="button"
-              className="min-w-0 flex-1 text-left leading-5 text-gray-100 hover:text-white"
+              className="min-w-0 flex-1 line-clamp-3 text-left whitespace-normal break-words leading-snug text-gray-100 hover:text-white"
               aria-label="Open Guide conversation"
             >
               {toast}
@@ -699,13 +526,9 @@ export default function GuideWidget() {
         <button
           ref={launcherButtonRef}
           type="button"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
           onClick={onButtonClick}
-          style={{ flexShrink: 0 }}
-          className="flex h-[52px] w-[52px] cursor-grab items-center justify-center rounded-full border border-[#F29A3F]/60 bg-[#DC7000] text-white shadow-xl transition-colors hover:bg-[#F08016] active:cursor-grabbing touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          style={{ flexShrink: 0, pointerEvents: "auto" }}
+          className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#F29A3F]/60 bg-[#DC7000] text-white shadow-xl transition-colors hover:bg-[#F08016] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           aria-label={t("guide.title")}
           aria-expanded={open}
         >
@@ -731,26 +554,15 @@ export default function GuideWidget() {
       {open && (
           <section
           aria-label={t("guide.title")}
-          style={computeDrawerStyle()}
-          className="fixed z-[2147483639] flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-2xl"
+          className="fixed z-[2147483639] flex flex-col min-h-0 min-w-0 overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-2xl"
+          style={{ ...computeDrawerStyle(), backgroundColor: "#141414", contain: "layout", overflowAnchor: "none", pointerEvents: "auto" }}
         >
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-black/40 px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#0c0c0c] px-4 py-3">
             <div className="min-w-0">
               <h2 className="truncate text-sm font-bold text-white">{t("guide.title")}</h2>
               <p className="truncate text-[11px] text-gray-400">{t("guide.subtitle")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              {pos.x !== null && (
-                <button
-                  type="button"
-                  onClick={resetPosition}
-                  title={t("guide.resetPosition")}
-                  aria-label={t("guide.resetPosition")}
-                  className="rounded-lg p-1.5 text-xs text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  ↺
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -762,13 +574,7 @@ export default function GuideWidget() {
             </div>
           </div>
 
-          {guideStatus.checked && !guideStatus.configured && (
-            <div className="shrink-0 border-b border-amber-500/25 bg-amber-500/10 px-4 py-2 text-[11px] text-amber-200">
-              {t("guide.unconfiguredBadge")}
-            </div>
-          )}
-
-          <div className="flex shrink-0 flex-wrap gap-2 border-b border-white/10 px-4 py-2.5">
+          <div className="flex shrink-0 flex-wrap gap-1.5 border-b border-white/10 px-4 py-2">
             {visibleChips.map((chip) => (
               <button
                 key={chip}
@@ -805,11 +611,11 @@ export default function GuideWidget() {
                 autoScrollPausedRef.current = false;
               }
             }}
-            className="guide-messages min-h-[140px] min-w-0 flex-1 space-y-3 overflow-y-auto scroll-smooth px-4 py-3.5 motion-reduce:scroll-auto"
+            className="guide-widget-scroll flex-1 min-h-0 min-w-0 space-y-3 overflow-y-auto pl-4 pr-3 py-3.5 motion-reduce:scroll-auto"
             style={{
               overscrollBehavior: "contain",
               scrollbarWidth: "thin",
-              scrollbarColor: "#3f3f46 #18181b",
+              scrollbarColor: "#3f3f46 transparent",
             }}
           >
             {messages.length === 0 && (
@@ -844,21 +650,6 @@ export default function GuideWidget() {
                   </div>
                 )}
 
-                {m.unconfigured && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <code className="rounded border border-amber-400/30 bg-black/50 px-2 py-0.5 text-[11px] text-amber-300">
-                      {m.envVar || "GEMINI_API_KEY"}
-                    </code>
-                    <Link
-                      href="/contact"
-                      onClick={() => setOpen(false)}
-                      className="rounded-lg border border-[#DC7000]/50 px-2.5 py-1 text-xs font-medium text-[#F29A3F] hover:bg-[#DC7000] hover:text-white"
-                    >
-                      {t("guide.openContact")}
-                    </Link>
-                  </div>
-                )}
-
                 {Array.isArray(m.recs) && m.recs.length > 0 && (
                   <div className="w-full space-y-1.5 pt-0.5">
                     <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
@@ -887,19 +678,18 @@ export default function GuideWidget() {
           </div>
 
           <style jsx>{`
-            .guide-messages::-webkit-scrollbar {
+            .guide-widget-scroll::-webkit-scrollbar {
               width: 6px;
             }
-            .guide-messages::-webkit-scrollbar-track {
-              background: #18181b;
+            .guide-widget-scroll::-webkit-scrollbar-track {
+              background: transparent;
               border-radius: 9999px;
             }
-            .guide-messages::-webkit-scrollbar-thumb {
+            .guide-widget-scroll::-webkit-scrollbar-thumb {
               background: #3f3f46;
-              border: 1px solid #18181b;
               border-radius: 9999px;
             }
-            .guide-messages::-webkit-scrollbar-thumb:hover {
+            .guide-widget-scroll::-webkit-scrollbar-thumb:hover {
               background: #52525b;
             }
           `}</style>
@@ -909,7 +699,7 @@ export default function GuideWidget() {
               e.preventDefault();
               send();
             }}
-            className="flex shrink-0 items-center gap-2 border-t border-white/10 bg-black/40 px-3 py-3"
+            className="flex shrink-0 items-center gap-2 border-t border-white/10 bg-[#0c0c0c] px-3 py-3"
           >
             <input
               type="text"

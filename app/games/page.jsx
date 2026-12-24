@@ -138,7 +138,7 @@ export default function GamesPage() {
                 width={640}
                 height={420}
                 unoptimized={String(game.image).startsWith("data:")}
-                className="h-52 w-full object-cover"
+                className="aspect-square w-full bg-[#090604] object-contain"
               />
               <div className="p-5">
                 <p className="text-xs uppercase tracking-widest text-[#F29A3F]">{game.genre}</p>

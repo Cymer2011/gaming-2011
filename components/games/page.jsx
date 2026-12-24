@@ -27,24 +27,28 @@ const Games = () => {
       <p className="text-sm text-gray-400">{t("trending.note")}</p>
       <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {trendingGames.map((game, index) => (
-          <ScrollReveal key={game.id} delay={index * 80} className="group relative flex flex-col items-center gap-4">
-            <div className="relative w-full max-w-[260px]">
-              <Link href={`/games?concept=${game.id}`} className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E87D0E]">
+          <ScrollReveal key={game.id} delay={index * 80} className="flex flex-col items-center">
+            <article className="w-full max-w-[260px] overflow-hidden rounded-xl border border-white/10 bg-[#120d09]">
+              <Link href={`/games?concept=${game.id}`} className="block rounded-xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E87D0E]">
                 <Image
                   src={game.image}
                   alt={t(game.title)}
                   width={260}
                   height={260}
-                  className="h-52 w-full rounded-lg object-cover transition-all duration-500 group-hover:brightness-75"
+                  className="aspect-square w-full object-cover transition-all duration-300 hover:brightness-90"
                 />
-                <span className="absolute inset-x-2 bottom-2 rounded bg-black/75 p-2 text-center text-xs opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {t(game.title)}
-                </span>
               </Link>
-              <div className="absolute right-2 top-2">
-                <SavedGameButton gameId={game.id} titleKey={game.title} />
+              <div className="space-y-3 p-3">
+                <h3 className="min-h-10 text-sm font-semibold leading-5 text-white">{t(game.title)}</h3>
+                <div className="border-t border-white/10 pt-3">
+                  <SavedGameButton
+                    gameId={game.id}
+                    titleKey={game.title}
+                    className="max-w-full whitespace-normal px-2.5 py-1.5 text-left text-xs leading-4"
+                  />
+                </div>
               </div>
-            </div>
+            </article>
           </ScrollReveal>
         ))}
       </div>

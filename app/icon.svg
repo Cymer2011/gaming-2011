@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Gaming Studio</title>
+  <defs>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8016"/>
+      <stop offset="1" stop-color="#ff6b08"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0b0c"/>
+      <stop offset="1" stop-color="#0b0b0c"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(512 512) scale(1.3333333) translate(-512 -512)">
+    <rect x="210" y="210" width="604" height="604" rx="130" fill="url(#badge)" stroke="#ff7410" stroke-width="14"/>
+    <rect x="261" y="261" width="502" height="502" rx="94" fill="url(#badge)" stroke="#ff7410" stroke-width="11"/>
+    <path fill="url(#orange)" d="M435 390c-21 0-43 4-57 11-17 8-27 24-35 48-10 30-18 80-22 121-2 24 4 41 18 53 12 11 29 13 43 7 18-8 35-34 56-62 8 7 19 11 31 11h86c12 0 23-4 31-11 21 28 38 54 56 62 14 6 31 4 43-7 14-12 20-29 18-53-4-41-12-91-22-121-8-24-18-40-35-48-14-7-36-11-57-11-8 0-9 10-17 14-12 4-30 3-60 3s-48 1-60-3c-8-4-9-14-17-14z"/>
+    <path fill="#0b0b0c" d="M397 436h26v24h23v25h-23v25h-26v-25h-25v-25h25z"/>
+    <circle cx="585" cy="473" r="14" fill="#0b0b0c"/>
+    <circle cx="615" cy="443" r="14" fill="#0b0b0c"/>
+    <circle cx="645" cy="473" r="14" fill="#0b0b0c"/>
+    <circle cx="615" cy="503" r="14" fill="#0b0b0c"/>
+    <circle cx="459" cy="537" r="22" fill="#0b0b0c"/>
+    <circle cx="565" cy="537" r="22" fill="#0b0b0c"/>
+  </g>
+</svg>
